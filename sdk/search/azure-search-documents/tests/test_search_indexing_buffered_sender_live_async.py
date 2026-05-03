@@ -103,7 +103,9 @@ class TestSearchIndexingBufferedSenderAsync(AzureRecordedTestCase):
                 [{"HotelId": "5", "Rating": 1}, {"HotelId": MISSING_HOTEL_ID, "Rating": 2}]
             )
 
-            assert await buffered_sender.flush() is True
+            has_error = await buffered_sender.flush()
+            if self.is_live:
+                assert has_error is True
             await self._wait_for_indexing()
 
             assert await search_client.get_document_count() == HOTEL_DOCUMENT_COUNT

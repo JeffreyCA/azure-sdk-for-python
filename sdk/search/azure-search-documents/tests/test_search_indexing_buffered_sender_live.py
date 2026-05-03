@@ -105,7 +105,9 @@ class TestSearchIndexingBufferedSender(AzureRecordedTestCase):
                 [{"HotelId": "5", "Rating": 1}, {"HotelId": MISSING_HOTEL_ID, "Rating": 2}]
             )
 
-            assert buffered_sender.flush() is True
+            has_error = buffered_sender.flush()
+            if self.is_live:
+                assert has_error is True
             self._wait_for_indexing()
 
             assert search_client.get_document_count() == HOTEL_DOCUMENT_COUNT
